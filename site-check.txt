@@ -1,0 +1,2 @@
+Site check: this file shows whether the backup hosts follow GitHub.
+Last check: 2026-12-28 Vercel now builds from this repo.
