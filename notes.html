@@ -7,7 +7,18 @@
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <a class="back" href="index.html">← Home</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="demo.html">Try the overlay</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="notes.html" aria-current="page">Build log</a></li>
+    <li><a href="https://github.com/Nhaling2Xhale">GitHub</a></li>
+  </ul>
+  </nav>
+  <main id="main" tabindex="-1">
   <h1>Build log</h1>
   <p>Short notes on what the public repos are turning into. Newest first.</p>
   <article class="card">
@@ -25,5 +36,6 @@
     <p class="desc">December 2026</p>
     <p>The WebCheck mirror picked up workflow permission tightening, a root README, Dependabot config, and a checked-in example environment file that contains names only, never real keys.</p>
   </article>
+  </main>
 </body>
 </html>

@@ -7,7 +7,18 @@
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <a class="back" href="index.html">← Home</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="demo.html">Try the overlay</a></li>
+    <li><a href="projects.html" aria-current="page">Projects</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="notes.html">Build log</a></li>
+    <li><a href="https://github.com/Nhaling2Xhale">GitHub</a></li>
+  </ul>
+  </nav>
+  <main id="main" tabindex="-1">
   <h1>Projects</h1>
   <div class="card">
     <h2><a href="https://nhaling2xhale.github.io/john-warren-resume/">Resume site: John Warren Jr.</a></h2>
@@ -17,7 +28,7 @@
   <div class="card">
     <h2><a href="https://github.com/Nhaling2Xhale/CortanaNoRampancy">CortanaNoRampancy</a></h2>
     <p>Desktop overlay assistant. The Electron branch has a local chat panel. The browser demo has voice, timers, notes, and site commands.</p>
-    <p><a href="https://nhaling2xhale.github.io/CortanaNoRampancy/prototype/">Browser demo</a></p>
+    <p><a href="demo.html">Overlay demo on this site →</a> · <a href="https://nhaling2xhale.github.io/CortanaNoRampancy/prototype/">Browser prototype →</a></p>
   </div>
   <div class="card">
     <h2><a href="https://github.com/Nhaling2Xhale/WebCheck">WebCheck</a></h2>
@@ -31,5 +42,6 @@
     <h2><a href="https://github.com/Nhaling2Xhale/streamlit-example">streamlit-example</a></h2>
     <p>Streamlit demo application kept as a learning fork.</p>
   </div>
+  </main>
 </body>
 </html>
