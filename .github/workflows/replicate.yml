@@ -1,0 +1,73 @@
+# Copies the resume site from this repository (the primary, served at
+# https://nhaling2xhale.github.io/) to the backup copies.
+# Each backup runs only when its secret has been added in
+# Settings > Secrets and variables > Actions. A missing secret skips that copy.
+#
+#   BACKUP_REPO_TOKEN    GitHub fine-grained token, Contents: read and write,
+#                        only on Nhaling2Xhale/john-warren-resume.
+#                        Updates that repo, which Vercel and Cloudflare follow.
+#   NETLIFY_AUTH_TOKEN   Netlify personal access token.
+#   NETLIFY_SITE_ID      8d9f8a35-0e0a-4bb9-91dc-22cbc36385dc (john-warren-resume)
+#   HF_TOKEN             Hugging Face token with write access to the
+#                        Nhaling2Xhale/john-warren-resume Space.
+
+name: Replicate site to backups
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "pennys-quest.html", ".github/workflows/replicate.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replicate
+  cancel-in-progress: false
+
+jobs:
+  replicate:
+    runs-on: ubuntu-latest
+    env:
+      BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gather the site files
+        run: |
+          mkdir -p _site
+          cp index.html pennys-quest.html _site/
+
+      - name: Backup repo (Vercel and Cloudflare follow it)
+        if: env.BACKUP_REPO_TOKEN != ''
+        run: |
+          git clone --depth 1 "https://x-access-token:${BACKUP_REPO_TOKEN}@github.com/Nhaling2Xhale/john-warren-resume.git" backup
+          cp _site/index.html _site/pennys-quest.html backup/
+          cd backup
+          git config user.name "Nhaling2Xhale site sync"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          git add index.html pennys-quest.html
+          if git diff --cached --quiet; then echo "Backup repo already matches."; exit 0; fi
+          git commit -m "Sync from Nhaling2Xhale.github.io ${GITHUB_SHA::7}"
+          git push origin HEAD:main
+
+      - name: Netlify
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
+        run: npx --yes netlify-cli@latest deploy --prod --dir=_site --site="$NETLIFY_SITE_ID" --message "Sync ${GITHUB_SHA::7}"
+
+      - name: Hugging Face Space
+        if: env.HF_TOKEN != ''
+        run: |
+          git clone --depth 1 "https://user:${HF_TOKEN}@huggingface.co/spaces/Nhaling2Xhale/john-warren-resume" hfspace
+          cp _site/index.html _site/pennys-quest.html hfspace/
+          cd hfspace
+          git config user.name "Nhaling2Xhale site sync"
+          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          git add index.html pennys-quest.html
+          if git diff --cached --quiet; then echo "Space already matches."; exit 0; fi
+          git commit -m "Sync from Nhaling2Xhale.github.io ${GITHUB_SHA::7}"
+          git push origin HEAD:main
